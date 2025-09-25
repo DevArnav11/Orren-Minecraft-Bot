@@ -99,16 +99,21 @@ function createMinecraftBot(config, socket) {
   const bot = mineflayer.createBot({
     username: config.username,
     password: config.password || '',
-    auth: config.auth || 'mojang',
+    auth: config.auth || 'offline',
     host: config.ip,
     port: config.port,
-    version: config.version || 'auto',
+    version: config.version || '1.21.3',
   });
   
   bot.loadPlugin(pathfinder);
   const mcData = require('minecraft-data')(bot.version);
   const defaultMove = new Movements(bot, mcData);
-  bot.settings.colorsEnabled = false;
+  
+  // Check if bot.settings exists before setting properties
+  if (bot.settings) {
+    bot.settings.colorsEnabled = false;
+  }
+  
   bot.pathfinder.setMovements(defaultMove);
   
   // Bot event handlers
