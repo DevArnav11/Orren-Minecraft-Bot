@@ -106,20 +106,28 @@ function createMinecraftBot(config, socket) {
   });
   
   bot.loadPlugin(pathfinder);
-  const mcData = require('minecraft-data')(bot.version);
-  const defaultMove = new Movements(bot, mcData);
   
   // Check if bot.settings exists before setting properties
   if (bot.settings) {
     bot.settings.colorsEnabled = false;
   }
   
-  bot.pathfinder.setMovements(defaultMove);
-  
   // Bot event handlers
   bot.once('spawn', () => {
     isConnected = true;
     console.log('Bot connected successfully');
+    
+    // Setup pathfinder after spawn
+    try {
+      const mcData = require('minecraft-data')(bot.version);
+      const defaultMove = new Movements(bot, mcData);
+      if (bot.pathfinder) {
+        bot.pathfinder.setMovements(defaultMove);
+      }
+    } catch (error) {
+      console.log('Pathfinder setup warning:', error.message);
+    }
+    
     io.emit('connectionStatus', { isConnected: true, config: connectionConfig });
     io.emit('consoleLog', { 
       type: 'success', 
