@@ -91,8 +91,6 @@ io.on('connection', (socket) => {
 // Function to create Minecraft bot
 function createMinecraftBot(config, socket) {
   const mineflayer = require('mineflayer');
-  const Movements = require('mineflayer-pathfinder').Movements;
-  const pathfinder = require('mineflayer-pathfinder').pathfinder;
   
   console.log('Creating bot with config:', config);
   
@@ -105,28 +103,10 @@ function createMinecraftBot(config, socket) {
     version: config.version || '1.21.3',
   });
   
-  bot.loadPlugin(pathfinder);
-  
-  // Check if bot.settings exists before setting properties
-  if (bot.settings) {
-    bot.settings.colorsEnabled = false;
-  }
-  
   // Bot event handlers
   bot.once('spawn', () => {
     isConnected = true;
     console.log('Bot connected successfully');
-    
-    // Setup pathfinder after spawn
-    try {
-      const mcData = require('minecraft-data')(bot.version);
-      const defaultMove = new Movements(bot, mcData);
-      if (bot.pathfinder) {
-        bot.pathfinder.setMovements(defaultMove);
-      }
-    } catch (error) {
-      console.log('Pathfinder setup warning:', error.message);
-    }
     
     io.emit('connectionStatus', { isConnected: true, config: connectionConfig });
     io.emit('consoleLog', { 
