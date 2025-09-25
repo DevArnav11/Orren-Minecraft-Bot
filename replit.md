@@ -1,6 +1,6 @@
 # Overview
 
-This is a Minecraft AFK Bot designed to maintain a persistent presence on Minecraft servers. The bot provides anti-AFK functionality, automatic authentication, and various utility features to keep the bot active on servers. It supports both Mojang and Microsoft account authentication and can work with Minecraft server versions 1.8 through 1.19.3. The project includes both a command-line bot interface and a web-based control panel for managing the bot remotely.
+This is a Minecraft Bot Web Application that provides a modern web interface for connecting to and controlling Minecraft bots on servers. The app features a dark purple-themed UI where users can input server details (IP, port, username) and connect to Minecraft servers ranging from version 1.18 to 1.21.6. It includes real-time chat functionality, live console monitoring, and command execution capabilities through an intuitive web interface.
 
 # User Preferences
 
@@ -17,12 +17,13 @@ The main bot functionality is built using the Mineflayer library, which provides
 - **Modular Features**: Separate modules for anti-AFK, auto-authentication, chat messaging, and position movement
 
 ## Web Interface Architecture
-The project includes a web-based control panel built with Express.js and Socket.IO:
+The project is built as a full-stack web application with Express.js and Socket.IO:
 
-- **Backend Server**: Express.js server serves the web interface and handles API requests
-- **Real-time Communication**: Socket.IO enables real-time communication between the web interface and bot
-- **Static File Serving**: Express serves HTML, CSS, and JavaScript files for the web interface
-- **CORS Support**: Configured to allow cross-origin requests for the web interface
+- **Backend Server** (server.js): Express.js server that manages bot instances and serves the web interface
+- **Real-time Communication**: Socket.IO enables bidirectional communication for live chat, console logs, and connection status
+- **Frontend Interface** (public/): HTML, CSS, and JavaScript providing a dark purple-themed UI
+- **Dynamic Bot Creation**: Server dynamically creates Mineflayer bot instances based on user input
+- **Version Support**: Supports Minecraft versions 1.18.2 through 1.21.6 with auto-detection
 
 ## Authentication System
 The bot supports multiple authentication methods:
@@ -40,13 +41,14 @@ Each bot feature is implemented as a configurable module:
 - **Position Movement**: Moves bot to specified coordinates after joining the server
 - **Auto-Reconnect**: Automatically reconnects to the server if disconnected
 
-## Configuration Management
-The system uses a JSON configuration file (settings.json) that allows users to:
+## User Interface Features
+The web application provides an intuitive interface for bot management:
 
-- Configure bot account credentials and authentication type
-- Set target server IP, port, and Minecraft version
-- Enable/disable individual feature modules
-- Customize module-specific settings like chat message intervals and authentication passwords
+- **Connection Form**: Input fields for server IP, port, username, password, and Minecraft version selection
+- **Live Console**: Real-time display of system logs, connection status, and bot activities
+- **Chat Interface**: Live chat messages from the server with ability to send messages and commands
+- **Connection Management**: Easy connect/disconnect controls with visual status indicators
+- **Dark Theme**: Modern purple gradient design with smooth animations and responsive layout
 
 ## Logging System
 Implemented using log4js library for structured logging:

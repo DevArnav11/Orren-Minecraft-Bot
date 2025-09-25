@@ -62,7 +62,7 @@ function handleConnect(e) {
         port: parseInt(formData.get('serverPort')),
         username: formData.get('username').trim(),
         password: formData.get('password').trim(),
-        version: '1.12.0'
+        version: formData.get('version') || '1.21.1'
     };
     
     // Validation

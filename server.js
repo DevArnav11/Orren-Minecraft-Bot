@@ -102,7 +102,7 @@ function createMinecraftBot(config, socket) {
     auth: config.auth || 'mojang',
     host: config.ip,
     port: config.port,
-    version: config.version || '1.12.0',
+    version: config.version || 'auto',
   });
   
   bot.loadPlugin(pathfinder);
