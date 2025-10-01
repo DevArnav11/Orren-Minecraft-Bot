@@ -1,0 +1,70 @@
+Premium App Design Prompt:
+
+Design a modern, professional, and gamer-friendly UI for an application called “Minecraft Bot Controller.”
+The app allows users to connect Minecraft bots to servers, view live console chats, run commands, and monitor system logs.
+
+Theme & Branding
+
+Style: Futuristic terminal + Minecraft-inspired.
+
+Primary colors: Deep obsidian black, emerald green accents, subtle glowing neon highlights (cyan or purple as secondary).
+
+Typography: Sleek, monospaced fonts with good readability (similar to Minecraft console).
+
+Logo/Icon: Minimalistic “bot head” with pixel eyes glowing green.
+
+UI Layout
+
+Dashboard / Home Page
+
+Clean navigation sidebar (icons + labels: Connect, Live Console, System Console, Settings).
+
+App tagline under logo: “Control your Minecraft bot like a player.”
+
+Connect to Server Page
+
+Card-style form with rounded edges and soft glow borders.
+
+Input fields: Server IP, Port, Username, Password, Version (dropdown with 1.21.3 as “recommended”).
+
+Big “⚡ Connect” button in glowing emerald gradient.
+
+Option to save server profiles (grid of cards with server icons).
+
+Live Console Page
+
+Terminal-style panel with dark background.
+
+Color-coded messages: green for info, yellow for warnings, red for errors, white for player chat.
+
+Bottom input bar styled like Minecraft’s in-game chat (with placeholder: “Type /command or message”).
+
+Tabs or filters: [All] [Chat] [Commands].
+
+System Console Page
+
+Compact debug log window with grey background and timestamped entries.
+
+Auto-scroll toggle + “Clear Logs” button.
+
+Settings Page
+
+Lightly animated toggles for preferences.
+
+Options for dark/light mode (default: dark).
+
+Connection preferences: Auto-reconnect, Notifications, Sound alerts.
+
+Design Mood
+
+Smooth transitions, subtle glow animations.
+
+Dark mode first, but with professional polish (not overly “gamer edgy”).
+
+Looks modern enough for productivity apps, yet immersive for Minecraft users.
+
+Export Style
+
+Generate clean UI mockups with layered components.
+
+Provide both desktop app layout and mobile responsive variant.
