@@ -1,6 +1,20 @@
 # Overview
 
-This is a Minecraft Bot Web Application that provides a modern web interface for connecting to and controlling Minecraft bots on servers. The app features a dark purple-themed UI where users can input server details (IP, port, username) and connect to Minecraft servers ranging from version 1.18 to 1.21.6. It includes real-time chat functionality, live console monitoring, and command execution capabilities through an intuitive web interface.
+This is a Minecraft Bot Web Application that provides a modern web interface for connecting to and controlling Minecraft bots on servers. The app features a futuristic terminal-inspired UI with obsidian black backgrounds, emerald green accents, and neon cyan/purple highlights. Users can input server details (IP, port, username) and connect to Minecraft servers ranging from version 1.18 to 1.21.6. It includes real-time chat functionality, live console monitoring, and command execution capabilities through an intuitive web interface.
+
+# Recent Changes
+
+**October 1, 2025 - Major UI Redesign**
+- Completely redesigned the UI with a modern, professional, and gamer-friendly aesthetic
+- Implemented sidebar navigation with icons for Connect, Live Console, System Console, and Settings pages
+- Updated color scheme to obsidian black (#0a0e14) with emerald green (#10b981) accents
+- Added futuristic terminal-style console windows with colored dots and glowing effects
+- Integrated JetBrains Mono monospace font for code/terminal elements
+- Created animated bot icon logo with pixel eyes and glowing effects
+- Added smooth transitions, hover effects, and glow animations throughout
+- Implemented tabbed filtering system for console (All, Chat, Commands)
+- Added settings page with toggle switches for preferences
+- Enhanced mobile responsiveness with collapsible navigation
 
 # User Preferences
 
@@ -44,11 +58,15 @@ Each bot feature is implemented as a configurable module:
 ## User Interface Features
 The web application provides an intuitive interface for bot management:
 
-- **Connection Form**: Input fields for server IP, port, username, password, and Minecraft version selection
-- **Live Console**: Real-time display of system logs, connection status, and bot activities
-- **Chat Interface**: Live chat messages from the server with ability to send messages and commands
-- **Connection Management**: Easy connect/disconnect controls with visual status indicators
-- **Dark Theme**: Modern purple gradient design with smooth animations and responsive layout
+- **Sidebar Navigation**: Clean navigation with icons for Connect, Live Console, System Console, and Settings pages
+- **Connection Form**: Modern card-style form with glowing borders and icon-labeled input fields
+- **Live Console**: Terminal-style window with color-coded messages and tabbed filtering (All/Chat/Commands)
+- **System Console**: Dedicated debug log window with auto-scroll toggle and timestamp display
+- **Chat Interface**: Minecraft-style chat input with prompt indicator and send button
+- **Connection Management**: Easy connect/disconnect controls with visual status indicators in sidebar
+- **Settings Panel**: Toggle switches for theme mode, auto-reconnect, notifications, and sound alerts
+- **Dark Theme**: Futuristic obsidian black design with emerald green accents and glowing neon highlights
+- **Responsive Layout**: Mobile-friendly design with collapsible navigation and adaptive layouts
 
 ## Logging System
 Implemented using log4js library for structured logging:

@@ -1,37 +1,43 @@
-// Socket.IO connection
 const socket = io();
 
-// DOM elements
+const navItems = document.querySelectorAll('.nav-item');
+const pages = document.querySelectorAll('.page');
 const connectionForm = document.getElementById('connectionForm');
 const connectBtn = document.getElementById('connectBtn');
 const disconnectBtn = document.getElementById('disconnectBtn');
 const connectionError = document.getElementById('connectionError');
-const connectionStatus = document.getElementById('connectionStatus');
 const chatMessages = document.getElementById('chatMessages');
 const consoleLogs = document.getElementById('consoleLogs');
 const chatInput = document.getElementById('chatInput');
 const sendMessageBtn = document.getElementById('sendMessage');
 const chatInputSection = document.getElementById('chatInputSection');
+const clearChatBtn = document.getElementById('clearChat');
 const clearConsoleBtn = document.getElementById('clearConsole');
+const autoScrollToggle = document.getElementById('autoScrollToggle');
 
-// State
+const statusIndicators = document.querySelectorAll('.status-indicator');
+const statusTexts = document.querySelectorAll('.status-text');
+
 let isConnected = false;
 let isConnecting = false;
+let currentFilter = 'all';
 
-// Initialize
 document.addEventListener('DOMContentLoaded', () => {
     setupEventListeners();
     updateUI();
 });
 
 function setupEventListeners() {
-    // Form submission
-    connectionForm.addEventListener('submit', handleConnect);
+    navItems.forEach(item => {
+        item.addEventListener('click', () => {
+            const targetPage = item.getAttribute('data-page');
+            switchPage(targetPage);
+        });
+    });
     
-    // Disconnect button
+    connectionForm.addEventListener('submit', handleConnect);
     disconnectBtn.addEventListener('click', handleDisconnect);
     
-    // Chat input
     chatInput.addEventListener('keypress', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
@@ -41,14 +47,41 @@ function setupEventListeners() {
     
     sendMessageBtn.addEventListener('click', sendMessage);
     
-    // Clear console
-    clearConsoleBtn.addEventListener('click', clearConsole);
+    if (clearChatBtn) {
+        clearChatBtn.addEventListener('click', clearChat);
+    }
     
-    // Socket events
+    if (clearConsoleBtn) {
+        clearConsoleBtn.addEventListener('click', clearConsole);
+    }
+    
+    const consoleTabs = document.querySelectorAll('.console-tab');
+    consoleTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            consoleTabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            currentFilter = tab.getAttribute('data-filter');
+            filterChatMessages();
+        });
+    });
+    
     socket.on('connectionStatus', handleConnectionStatus);
     socket.on('connectionError', handleConnectionError);
     socket.on('chatMessage', handleChatMessage);
     socket.on('consoleLog', handleConsoleLog);
+}
+
+function switchPage(pageId) {
+    navItems.forEach(item => item.classList.remove('active'));
+    pages.forEach(page => page.classList.remove('active'));
+    
+    const targetNav = document.querySelector(`[data-page="${pageId}"]`);
+    const targetPage = document.getElementById(`${pageId}Page`);
+    
+    if (targetNav && targetPage) {
+        targetNav.classList.add('active');
+        targetPage.classList.add('active');
+    }
 }
 
 function handleConnect(e) {
@@ -65,7 +98,6 @@ function handleConnect(e) {
         version: formData.get('version') || '1.21.3'
     };
     
-    // Validation
     if (!config.ip || !config.port || !config.username) {
         showError('Please fill in all required fields');
         return;
@@ -81,7 +113,6 @@ function handleConnect(e) {
         return;
     }
     
-    // Start connection
     isConnecting = true;
     hideError();
     updateUI();
@@ -133,34 +164,36 @@ function handleConsoleLog(data) {
 }
 
 function updateUI() {
-    const statusIndicator = connectionStatus.querySelector('.status-indicator');
-    const statusText = connectionStatus.querySelector('.status-text');
+    statusIndicators.forEach(indicator => {
+        indicator.className = 'status-indicator';
+        if (isConnecting) {
+            indicator.classList.add('connecting');
+        } else if (isConnected) {
+            indicator.classList.add('connected');
+        } else {
+            indicator.classList.add('disconnected');
+        }
+    });
     
-    // Update connection status
-    statusIndicator.className = 'status-indicator';
-    if (isConnecting) {
-        statusIndicator.classList.add('connecting');
-        statusText.textContent = 'Connecting...';
-    } else if (isConnected) {
-        statusIndicator.classList.add('connected');
-        statusText.textContent = 'Connected';
-    } else {
-        statusIndicator.classList.add('disconnected');
-        statusText.textContent = 'Disconnected';
-    }
+    statusTexts.forEach(text => {
+        if (isConnecting) {
+            text.textContent = 'Connecting...';
+        } else if (isConnected) {
+            text.textContent = 'Connected';
+        } else {
+            text.textContent = 'Disconnected';
+        }
+    });
     
-    // Update buttons
     connectBtn.disabled = isConnecting || isConnected;
-    connectBtn.className = isConnecting ? 'btn btn-primary btn-loading' : 'btn btn-primary';
+    connectBtn.className = isConnecting ? 'btn btn-connect btn-loading' : 'btn btn-connect';
     
-    disconnectBtn.style.display = isConnected ? 'block' : 'none';
-    connectBtn.style.display = isConnected ? 'none' : 'block';
+    disconnectBtn.style.display = isConnected ? 'flex' : 'none';
+    connectBtn.style.display = isConnected ? 'none' : 'flex';
     
-    // Update chat input
     chatInputSection.style.display = isConnected ? 'block' : 'none';
     
-    // Update form inputs
-    const inputs = connectionForm.querySelectorAll('input');
+    const inputs = connectionForm.querySelectorAll('input, select');
     inputs.forEach(input => {
         input.disabled = isConnecting || isConnected;
     });
@@ -168,43 +201,69 @@ function updateUI() {
 
 function addChatMessage(data) {
     const messageElement = document.createElement('div');
-    messageElement.className = `chat-message ${data.type}`;
+    messageElement.className = `terminal-line ${data.type}`;
+    messageElement.setAttribute('data-type', data.type);
     
     const timestamp = data.timestamp || new Date().toLocaleTimeString();
+    
+    let prompt = '$';
+    if (data.type === 'incoming') {
+        prompt = '<';
+    } else if (data.type === 'outgoing') {
+        prompt = '>';
+    }
+    
     messageElement.innerHTML = `
-        <span class="timestamp">[${timestamp}]</span>
-        <span class="message"><strong>${data.username}:</strong> ${escapeHtml(data.message)}</span>
+        <span class="line-prompt">${prompt}</span>
+        <span class="line-content"><strong>${escapeHtml(data.username)}:</strong> ${escapeHtml(data.message)}</span>
     `;
     
     chatMessages.appendChild(messageElement);
     scrollToBottom(chatMessages);
     
-    // Limit chat history
     while (chatMessages.children.length > 100) {
         chatMessages.removeChild(chatMessages.firstChild);
     }
+    
+    filterChatMessages();
 }
 
 function addConsoleLog(type, message) {
     const logElement = document.createElement('div');
-    logElement.className = `console-log ${type}`;
+    logElement.className = `terminal-line ${type}`;
     
     const timestamp = new Date().toLocaleTimeString();
     const typeText = type.toUpperCase();
     
     logElement.innerHTML = `
         <span class="timestamp">[${timestamp}]</span>
-        <span class="log-type">[${typeText}]</span>
-        <span class="message">${escapeHtml(message)}</span>
+        <span class="log-level">[${typeText}]</span>
+        <span class="line-content">${escapeHtml(message)}</span>
     `;
     
     consoleLogs.appendChild(logElement);
-    scrollToBottom(consoleLogs);
     
-    // Limit console history
+    if (autoScrollToggle && autoScrollToggle.checked) {
+        scrollToBottom(consoleLogs);
+    }
+    
     while (consoleLogs.children.length > 200) {
         consoleLogs.removeChild(consoleLogs.firstChild);
     }
+}
+
+function filterChatMessages() {
+    const messages = chatMessages.querySelectorAll('.terminal-line');
+    messages.forEach(msg => {
+        const type = msg.getAttribute('data-type');
+        if (currentFilter === 'all') {
+            msg.style.display = 'flex';
+        } else if (currentFilter === 'chat') {
+            msg.style.display = (type === 'incoming' || type === 'system') ? 'flex' : 'none';
+        } else if (currentFilter === 'commands') {
+            msg.style.display = type === 'outgoing' ? 'flex' : 'none';
+        }
+    });
 }
 
 function showError(message) {
@@ -217,19 +276,21 @@ function hideError() {
     connectionError.style.display = 'none';
 }
 
-function clearConsole() {
+function clearChat() {
     chatMessages.innerHTML = `
-        <div class="chat-message system">
-            <span class="timestamp">[${new Date().toLocaleTimeString()}]</span>
-            <span class="message">Chat cleared</span>
+        <div class="terminal-line system">
+            <span class="line-prompt">$</span>
+            <span class="line-content">Chat cleared at ${new Date().toLocaleTimeString()}</span>
         </div>
     `;
-    
+}
+
+function clearConsole() {
     consoleLogs.innerHTML = `
-        <div class="console-log info">
+        <div class="terminal-line info">
             <span class="timestamp">[${new Date().toLocaleTimeString()}]</span>
-            <span class="log-type">[INFO]</span>
-            <span class="message">Console cleared</span>
+            <span class="log-level">[INFO]</span>
+            <span class="line-content">Console cleared</span>
         </div>
     `;
 }
@@ -244,11 +305,12 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
-// Auto-focus chat input when connected
 socket.on('connectionStatus', (data) => {
     if (data.isConnected) {
         setTimeout(() => {
-            chatInput.focus();
+            if (chatInput) {
+                chatInput.focus();
+            }
         }, 500);
     }
 });
