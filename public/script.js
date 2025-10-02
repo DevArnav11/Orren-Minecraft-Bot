@@ -314,3 +314,290 @@ socket.on('connectionStatus', (data) => {
         }, 500);
     }
 });
+
+let waypoints = [];
+let selectedPlayer = null;
+let currentMode = 'idle';
+let movementKeys = {
+    forward: false,
+    back: false,
+    left: false,
+    right: false,
+    jump: false,
+    sneak: false
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    setupMovementControls();
+});
+
+function setupMovementControls() {
+    const wasdButtons = document.querySelectorAll('.control-key');
+    wasdButtons.forEach(button => {
+        button.addEventListener('mousedown', () => handleMovementKey(button.dataset.key, true));
+        button.addEventListener('mouseup', () => handleMovementKey(button.dataset.key, false));
+        button.addEventListener('mouseleave', () => handleMovementKey(button.dataset.key, false));
+    });
+    
+    const sprintToggle = document.getElementById('sprintToggle');
+    if (sprintToggle) {
+        sprintToggle.addEventListener('change', (e) => {
+            socket.emit('movement', { action: 'sprint', enabled: e.target.checked });
+        });
+    }
+    
+    const stopBtn = document.getElementById('stopMovement');
+    if (stopBtn) {
+        stopBtn.addEventListener('click', () => {
+            socket.emit('movement', { action: 'stop' });
+            Object.keys(movementKeys).forEach(key => movementKeys[key] = false);
+            wasdButtons.forEach(btn => btn.classList.remove('active'));
+        });
+    }
+    
+    const hotbarSlots = document.querySelectorAll('.hotbar-slot');
+    hotbarSlots.forEach(slot => {
+        slot.addEventListener('click', () => {
+            hotbarSlots.forEach(s => s.classList.remove('active'));
+            slot.classList.add('active');
+            socket.emit('movement', { action: 'selectSlot', slot: parseInt(slot.dataset.slot) });
+        });
+    });
+    
+    const dropBtn = document.getElementById('dropItem');
+    if (dropBtn) {
+        dropBtn.addEventListener('click', () => {
+            socket.emit('movement', { action: 'drop' });
+        });
+    }
+    
+    const goToWaypointBtn = document.getElementById('goToWaypoint');
+    if (goToWaypointBtn) {
+        goToWaypointBtn.addEventListener('click', () => {
+            const x = parseFloat(document.getElementById('waypointX').value);
+            const y = parseFloat(document.getElementById('waypointY').value);
+            const z = parseFloat(document.getElementById('waypointZ').value);
+            
+            if (!isNaN(x) && !isNaN(y) && !isNaN(z)) {
+                socket.emit('movement', { action: 'goto', x, y, z });
+            }
+        });
+    }
+    
+    const saveWaypointBtn = document.getElementById('saveWaypoint');
+    if (saveWaypointBtn) {
+        saveWaypointBtn.addEventListener('click', () => {
+            const x = parseFloat(document.getElementById('coordX').textContent);
+            const y = parseFloat(document.getElementById('coordY').textContent);
+            const z = parseFloat(document.getElementById('coordZ').textContent);
+            
+            if (!isNaN(x) && !isNaN(y) && !isNaN(z)) {
+                const waypoint = { x, y, z, name: `Waypoint ${waypoints.length + 1}` };
+                waypoints.push(waypoint);
+                addWaypointCard(waypoint);
+            }
+        });
+    }
+    
+    const pathfindingToggle = document.getElementById('pathfindingToggle');
+    if (pathfindingToggle) {
+        pathfindingToggle.addEventListener('change', (e) => {
+            socket.emit('movement', { action: 'pathfinding', enabled: e.target.checked });
+        });
+    }
+    
+    const followNearestBtn = document.getElementById('followNearest');
+    if (followNearestBtn) {
+        followNearestBtn.addEventListener('click', () => {
+            socket.emit('movement', { action: 'followNearest' });
+            updateModeStatus('following', 'Following nearest player');
+        });
+    }
+    
+    const guardSpotBtn = document.getElementById('guardSpot');
+    if (guardSpotBtn) {
+        guardSpotBtn.addEventListener('click', () => {
+            socket.emit('movement', { action: 'guard' });
+            updateModeStatus('guarding', 'Guarding current spot');
+        });
+    }
+    
+    const cancelModeBtn = document.getElementById('cancelMode');
+    if (cancelModeBtn) {
+        cancelModeBtn.addEventListener('click', () => {
+            socket.emit('movement', { action: 'cancelMode' });
+            updateModeStatus('idle', 'Idle');
+            selectedPlayer = null;
+            updatePlayerList([]);
+        });
+    }
+    
+    const macroHome = document.getElementById('macroHome');
+    if (macroHome) {
+        macroHome.addEventListener('click', () => {
+            socket.emit('movement', { action: 'macro', type: 'home' });
+        });
+    }
+    
+    const macroCircle = document.getElementById('macroCircle');
+    if (macroCircle) {
+        macroCircle.addEventListener('click', () => {
+            socket.emit('movement', { action: 'macro', type: 'circle' });
+        });
+    }
+    
+    const macroMine = document.getElementById('macroMine');
+    if (macroMine) {
+        macroMine.addEventListener('click', () => {
+            socket.emit('movement', { action: 'macro', type: 'mine' });
+        });
+    }
+    
+    const autoMineToggle = document.getElementById('autoMineToggle');
+    if (autoMineToggle) {
+        autoMineToggle.addEventListener('change', (e) => {
+            socket.emit('movement', { action: 'autoMine', enabled: e.target.checked });
+        });
+    }
+    
+    const autoFishToggle = document.getElementById('autoFishToggle');
+    if (autoFishToggle) {
+        autoFishToggle.addEventListener('change', (e) => {
+            socket.emit('movement', { action: 'autoFish', enabled: e.target.checked });
+        });
+    }
+}
+
+function handleMovementKey(key, pressed) {
+    if (key && key !== 'undefined') {
+        movementKeys[key] = pressed;
+        
+        const keyElement = document.querySelector(`[data-key="${key}"]`);
+        if (keyElement) {
+            if (pressed) {
+                keyElement.classList.add('active');
+            } else {
+                keyElement.classList.remove('active');
+            }
+        }
+        
+        socket.emit('movement', { action: 'control', controls: movementKeys });
+    }
+}
+
+socket.on('botPosition', (data) => {
+    const coordX = document.getElementById('coordX');
+    const coordY = document.getElementById('coordY');
+    const coordZ = document.getElementById('coordZ');
+    
+    if (coordX) coordX.textContent = data.x.toFixed(2);
+    if (coordY) coordY.textContent = data.y.toFixed(2);
+    if (coordZ) coordZ.textContent = data.z.toFixed(2);
+    
+    if (data.yaw !== undefined) {
+        updateCompass(data.yaw);
+    }
+});
+
+function updateCompass(yaw) {
+    const needle = document.getElementById('compassNeedle');
+    const directionText = document.getElementById('directionText');
+    
+    if (needle) {
+        const degrees = (yaw * 180 / Math.PI) % 360;
+        needle.style.transform = `translate(-50%, -100%) rotate(${degrees}deg)`;
+    }
+    
+    if (directionText) {
+        const normalizedYaw = ((yaw * 180 / Math.PI) % 360 + 360) % 360;
+        let direction = 'North';
+        
+        if (normalizedYaw >= 315 || normalizedYaw < 45) direction = 'North';
+        else if (normalizedYaw >= 45 && normalizedYaw < 135) direction = 'East';
+        else if (normalizedYaw >= 135 && normalizedYaw < 225) direction = 'South';
+        else if (normalizedYaw >= 225 && normalizedYaw < 315) direction = 'West';
+        
+        directionText.textContent = direction;
+    }
+}
+
+socket.on('nearbyPlayers', (players) => {
+    updatePlayerList(players);
+});
+
+function updatePlayerList(players) {
+    const playerList = document.getElementById('playerList');
+    if (!playerList) return;
+    
+    if (players.length === 0) {
+        playerList.innerHTML = '<div class="no-players">No players detected</div>';
+        return;
+    }
+    
+    playerList.innerHTML = '';
+    players.forEach(player => {
+        const playerItem = document.createElement('div');
+        playerItem.className = 'player-item';
+        if (selectedPlayer === player.username) {
+            playerItem.classList.add('selected');
+        }
+        
+        playerItem.innerHTML = `
+            <span class="player-name">${escapeHtml(player.username)}</span>
+            <span class="player-distance">${player.distance.toFixed(1)}m</span>
+        `;
+        
+        playerItem.addEventListener('click', () => {
+            selectedPlayer = player.username;
+            socket.emit('movement', { action: 'followPlayer', username: player.username });
+            updateModeStatus('following', `Following ${player.username}`);
+            updatePlayerList(players);
+        });
+        
+        playerList.appendChild(playerItem);
+    });
+}
+
+function addWaypointCard(waypoint) {
+    const waypointsList = document.getElementById('waypointsList');
+    if (!waypointsList) return;
+    
+    const card = document.createElement('div');
+    card.className = 'waypoint-card';
+    card.innerHTML = `
+        <div class="waypoint-info">${waypoint.name}: (${waypoint.x.toFixed(1)}, ${waypoint.y.toFixed(1)}, ${waypoint.z.toFixed(1)})</div>
+        <div class="waypoint-actions">
+            <button class="waypoint-btn go-btn">Go</button>
+            <button class="waypoint-btn delete-btn">Delete</button>
+        </div>
+    `;
+    
+    card.querySelector('.go-btn').addEventListener('click', () => {
+        socket.emit('movement', { action: 'goto', x: waypoint.x, y: waypoint.y, z: waypoint.z });
+    });
+    
+    card.querySelector('.delete-btn').addEventListener('click', () => {
+        waypoints = waypoints.filter(w => w !== waypoint);
+        card.remove();
+    });
+    
+    waypointsList.appendChild(card);
+}
+
+function updateModeStatus(mode, text) {
+    currentMode = mode;
+    const modeStatus = document.getElementById('modeStatus');
+    const cancelBtn = document.getElementById('cancelMode');
+    
+    if (modeStatus) {
+        modeStatus.style.display = mode === 'idle' ? 'none' : 'flex';
+        const statusText = modeStatus.querySelector('.status-text');
+        if (statusText) {
+            statusText.textContent = text;
+        }
+    }
+    
+    if (cancelBtn) {
+        cancelBtn.style.display = mode === 'idle' ? 'none' : 'block';
+    }
+}

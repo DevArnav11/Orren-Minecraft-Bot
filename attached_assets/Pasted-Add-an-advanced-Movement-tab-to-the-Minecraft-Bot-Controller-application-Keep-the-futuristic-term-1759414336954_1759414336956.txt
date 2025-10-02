@@ -1,0 +1,67 @@
+Add an advanced “Movement” tab to the Minecraft Bot Controller application. Keep the futuristic terminal + Minecraft-inspired style with obsidian black base, emerald green accents, and glowing neon cyan/purple highlights. Typography remains sleek monospaced console-like.
+
+🕹 Movement Tab Features & UI Design
+
+Top Section – Status Display
+
+Live Coordinates Box: X, Y, Z shown in glowing green.
+
+Facing Direction Indicator: N/E/S/W arrow with subtle animation.
+
+Styled as a glowing terminal panel.
+
+Center Section – Manual Controls
+
+On-Screen WASD Pad: Virtual keys W, A, S, D in diamond layout, with Shift (sneak) and Space (jump) buttons.
+
+Keys glow emerald when pressed; ripple animation feedback.
+
+Sprint Toggle: Emerald switch for walk/sprint.
+
+Stop Movement Button: Large glowing red button for emergency stop.
+
+Right Section – Navigation & Pathfinding
+
+Mini-Map Panel: Top-down radar grid showing the bot’s position, nearby players, mobs, and saved waypoints.
+
+Waypoint System:
+
+Input field for coordinates + “Go” button.
+
+Saved waypoints displayed as small glowing cards.
+
+Added Feature: bot automatically pathfinds to the selected waypoint when active.
+
+Pathfinding Toggle: Switch between Manual (WASD) and Auto (Pathfinder) modes.
+
+Bottom Section – Follow & Guard System
+
+Follow Nearest Player Button: Glowing cyan.
+
+Added Feature: List of online players visible, with ability to select who the bot follows.
+
+Can cancel following mode at any time.
+
+Guard Spot Button: Glowing emerald.
+
+Locks the bot to current coordinates, ready to defend or stand still.
+
+Automation Panel
+
+Macro Buttons: Customizable actions like “Go Home,” “Circle Area,” “Mine Forward.”
+
+Side Toggles: Auto-Mine and Auto-Fish with glowing state indicators.
+
+⚡ Design Mood
+
+Immersive, gamer-friendly but professional.
+
+Smooth neon glows, glowing buttons with ripple effects, transitions between manual and auto modes.
+
+Layout feels like a bot cockpit dashboard — clear, powerful, and easy to use.
+
+📤 Export
+
+Deliver clean desktop and mobile responsive mockups with layered components.
+
+Sidebar navigation updated to include the Movement Tab.

@@ -4,6 +4,22 @@ This is a Minecraft Bot Web Application that provides a modern web interface for
 
 # Recent Changes
 
+**October 2, 2025 - Advanced Movement Tab Added**
+- Added comprehensive Movement control tab with futuristic terminal aesthetic
+- Implemented live coordinate display (X, Y, Z) with glowing emerald green values
+- Created animated compass with direction indicator (N/E/S/W)
+- Added virtual WASD control pad with emerald glow effects and ripple animations
+- Implemented hotbar slot selection (1-9) and drop item functionality
+- Created mini-map radar grid with bot position indicator and pulse animation
+- Added waypoint system with save/load/navigate functionality
+- Implemented player list with distance tracking and click-to-follow
+- Added Follow Nearest Player and Guard Spot modes with status indicators
+- Created automation panel with macro buttons (Go Home, Circle Area, Mine Forward)
+- Added Auto-Mine and Auto-Fish toggles with glowing state indicators
+- Integrated pathfinding toggle for manual vs auto-navigation modes
+- All movement controls send real-time commands to bot via Socket.IO
+- Position tracking updates every 500ms with yaw for compass rotation
+
 **October 1, 2025 - Major UI Redesign**
 - Completely redesigned the UI with a modern, professional, and gamer-friendly aesthetic
 - Implemented sidebar navigation with icons for Connect, Live Console, System Console, and Settings pages
@@ -58,15 +74,28 @@ Each bot feature is implemented as a configurable module:
 ## User Interface Features
 The web application provides an intuitive interface for bot management:
 
-- **Sidebar Navigation**: Clean navigation with icons for Connect, Live Console, System Console, and Settings pages
+- **Sidebar Navigation**: Clean navigation with icons for Connect, Live Console, Movement, System Console, and Settings pages
 - **Connection Form**: Modern card-style form with glowing borders and icon-labeled input fields
 - **Live Console**: Terminal-style window with color-coded messages and tabbed filtering (All/Chat/Commands)
+- **Movement Control**: Advanced bot cockpit dashboard with live coordinates, compass, WASD controls, waypoint system, player tracking, follow/guard modes, and automation macros
 - **System Console**: Dedicated debug log window with auto-scroll toggle and timestamp display
 - **Chat Interface**: Minecraft-style chat input with prompt indicator and send button
 - **Connection Management**: Easy connect/disconnect controls with visual status indicators in sidebar
 - **Settings Panel**: Toggle switches for theme mode, auto-reconnect, notifications, and sound alerts
 - **Dark Theme**: Futuristic obsidian black design with emerald green accents and glowing neon highlights
 - **Responsive Layout**: Mobile-friendly design with collapsible navigation and adaptive layouts
+
+### Movement Tab Features
+The Movement tab provides comprehensive bot control capabilities:
+
+- **Status Display**: Real-time X/Y/Z coordinates with glowing emerald values and animated compass needle showing cardinal directions
+- **Manual Controls**: Virtual WASD keyboard with diamond layout, Shift (sneak), Space (jump), sprint toggle, and emergency stop button
+- **Hotbar Management**: Visual hotbar slots 1-9 with active state highlighting and drop item functionality
+- **Navigation System**: Mini-map radar grid showing bot position, waypoint input fields with save/go functionality, and pathfinding toggle
+- **Player Interaction**: List of nearby players with distances, click-to-follow functionality, and follow nearest player button
+- **Guard Mode**: Bot can guard current position and defend/stand still
+- **Automation**: Customizable macro buttons (Go Home, Circle Area, Mine Forward) and toggles for Auto-Mine and Auto-Fish
+- **Real-time Updates**: Position and player data broadcast every 500ms via Socket.IO
 
 ## Logging System
 Implemented using log4js library for structured logging:

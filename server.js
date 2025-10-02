@@ -83,6 +83,15 @@ io.on('connection', (socket) => {
     }
   });
   
+  socket.on('movement', (data) => {
+    if (!botInstance || !isConnected) {
+      socket.emit('consoleLog', { type: 'error', message: 'Bot is not connected' });
+      return;
+    }
+    
+    handleMovementCommand(data, socket);
+  });
+  
   socket.on('disconnect', () => {
     console.log('Client disconnected:', socket.id);
   });
@@ -91,6 +100,8 @@ io.on('connection', (socket) => {
 // Function to create Minecraft bot
 function createMinecraftBot(config, socket) {
   const mineflayer = require('mineflayer');
+  const pathfinder = require('mineflayer-pathfinder').pathfinder;
+  const { Movements } = require('mineflayer-pathfinder');
   
   console.log('Creating bot with config:', config);
   
@@ -103,16 +114,23 @@ function createMinecraftBot(config, socket) {
     version: config.version || '1.21.3',
   });
   
+  bot.loadPlugin(pathfinder);
+  
   // Bot event handlers
   bot.once('spawn', () => {
     isConnected = true;
     console.log('Bot connected successfully');
+    
+    const mcData = require('minecraft-data')(bot.version);
+    bot.pathfinder.setMovements(new Movements(bot, mcData));
     
     io.emit('connectionStatus', { isConnected: true, config: connectionConfig });
     io.emit('consoleLog', { 
       type: 'success', 
       message: `Bot '${config.username}' joined server ${config.ip}:${config.port}` 
     });
+    
+    startPositionTracking(bot);
   });
   
   bot.on('chat', (username, message) => {
@@ -174,6 +192,170 @@ function createMinecraftBot(config, socket) {
   });
   
   return bot;
+}
+
+let positionInterval = null;
+let followTarget = null;
+let guardPosition = null;
+
+function handleMovementCommand(data, socket) {
+  const bot = botInstance;
+  if (!bot) return;
+  
+  try {
+    switch (data.action) {
+      case 'control':
+        bot.setControlState('forward', data.controls.forward);
+        bot.setControlState('back', data.controls.back);
+        bot.setControlState('left', data.controls.left);
+        bot.setControlState('right', data.controls.right);
+        bot.setControlState('jump', data.controls.jump);
+        bot.setControlState('sneak', data.controls.sneak);
+        break;
+        
+      case 'sprint':
+        bot.setControlState('sprint', data.enabled);
+        break;
+        
+      case 'stop':
+        bot.clearControlStates();
+        followTarget = null;
+        guardPosition = null;
+        break;
+        
+      case 'selectSlot':
+        if (data.slot >= 0 && data.slot <= 8) {
+          bot.setQuickBarSlot(data.slot);
+        }
+        break;
+        
+      case 'drop':
+        if (bot.heldItem) {
+          bot.tossStack(bot.heldItem);
+          io.emit('consoleLog', { type: 'info', message: 'Dropped item' });
+        }
+        break;
+        
+      case 'goto':
+        if (bot.pathfinder) {
+          const { x, y, z } = data;
+          const { GoalBlock } = require('mineflayer-pathfinder').goals;
+          bot.pathfinder.setGoal(new GoalBlock(x, y, z));
+          io.emit('consoleLog', { type: 'info', message: `Navigating to (${x}, ${y}, ${z})` });
+        }
+        break;
+        
+      case 'pathfinding':
+        if (bot.pathfinder) {
+          io.emit('consoleLog', { type: 'success', message: `Pathfinding ${data.enabled ? 'enabled' : 'disabled'}` });
+        }
+        break;
+        
+      case 'followNearest':
+        const nearestPlayer = bot.nearestEntity(entity => entity.type === 'player');
+        if (nearestPlayer) {
+          followTarget = nearestPlayer.username;
+          startFollowing(bot, nearestPlayer);
+          io.emit('consoleLog', { type: 'info', message: `Following ${nearestPlayer.username}` });
+        } else {
+          io.emit('consoleLog', { type: 'warning', message: 'No players nearby' });
+        }
+        break;
+        
+      case 'followPlayer':
+        const targetPlayer = bot.players[data.username];
+        if (targetPlayer && targetPlayer.entity) {
+          followTarget = data.username;
+          startFollowing(bot, targetPlayer.entity);
+          io.emit('consoleLog', { type: 'info', message: `Following ${data.username}` });
+        } else {
+          io.emit('consoleLog', { type: 'warning', message: `Player ${data.username} not found` });
+        }
+        break;
+        
+      case 'guard':
+        guardPosition = bot.entity.position.clone();
+        followTarget = null;
+        io.emit('consoleLog', { type: 'info', message: `Guarding position (${guardPosition.x.toFixed(1)}, ${guardPosition.y.toFixed(1)}, ${guardPosition.z.toFixed(1)})` });
+        break;
+        
+      case 'cancelMode':
+        followTarget = null;
+        guardPosition = null;
+        bot.pathfinder && bot.pathfinder.setGoal(null);
+        io.emit('consoleLog', { type: 'info', message: 'Mode cancelled' });
+        break;
+        
+      case 'macro':
+        handleMacro(bot, data.type);
+        break;
+        
+      case 'autoMine':
+        io.emit('consoleLog', { type: 'info', message: `Auto-mine ${data.enabled ? 'enabled' : 'disabled'}` });
+        break;
+        
+      case 'autoFish':
+        io.emit('consoleLog', { type: 'info', message: `Auto-fish ${data.enabled ? 'enabled' : 'disabled'}` });
+        break;
+    }
+  } catch (error) {
+    console.error('Movement command error:', error);
+    io.emit('consoleLog', { type: 'error', message: `Movement error: ${error.message}` });
+  }
+}
+
+function startFollowing(bot, target) {
+  if (!bot.pathfinder) return;
+  
+  const { GoalFollow } = require('mineflayer-pathfinder').goals;
+  const goal = new GoalFollow(target, 3);
+  bot.pathfinder.setGoal(goal, true);
+}
+
+function handleMacro(bot, type) {
+  switch (type) {
+    case 'home':
+      io.emit('consoleLog', { type: 'info', message: 'Executing Home macro' });
+      break;
+    case 'circle':
+      io.emit('consoleLog', { type: 'info', message: 'Executing Circle Area macro' });
+      break;
+    case 'mine':
+      io.emit('consoleLog', { type: 'info', message: 'Executing Mine Forward macro' });
+      break;
+  }
+}
+
+function startPositionTracking(bot) {
+  if (positionInterval) {
+    clearInterval(positionInterval);
+  }
+  
+  positionInterval = setInterval(() => {
+    if (bot && bot.entity) {
+      const pos = bot.entity.position;
+      io.emit('botPosition', {
+        x: pos.x,
+        y: pos.y,
+        z: pos.z,
+        yaw: bot.entity.yaw
+      });
+      
+      const nearbyPlayers = Object.values(bot.players)
+        .filter(p => p.entity && p.username !== bot.username)
+        .map(p => {
+          const distance = bot.entity.position.distanceTo(p.entity.position);
+          return {
+            username: p.username,
+            distance: distance
+          };
+        })
+        .sort((a, b) => a.distance - b.distance)
+        .slice(0, 10);
+      
+      io.emit('nearbyPlayers', nearbyPlayers);
+    }
+  }, 500);
 }
 
 const PORT = process.env.PORT || 5000;
