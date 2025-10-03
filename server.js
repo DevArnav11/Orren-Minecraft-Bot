@@ -22,6 +22,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 let botInstance = null;
 let isConnected = false;
 let connectionConfig = null;
+let connectionTimeout = null;
 
 // Serve main page
 app.get('/', (req, res) => {
@@ -47,6 +48,24 @@ io.on('connection', (socket) => {
         botInstance = null;
         isConnected = false;
       }
+      
+      // Clear any existing timeout
+      if (connectionTimeout) {
+        clearTimeout(connectionTimeout);
+      }
+      
+      // Set connection timeout (30 seconds)
+      connectionTimeout = setTimeout(() => {
+        if (!isConnected && botInstance) {
+          console.log('Connection timeout');
+          io.emit('connectionError', 'Connection timeout. Server may be offline or not responding.');
+          io.emit('connectionStatus', { isConnected: false, config: null });
+          if (botInstance) {
+            botInstance.quit();
+            botInstance = null;
+          }
+        }
+      }, 30000);
       
       // Create new bot with provided config
       botInstance = createMinecraftBot(config, socket);
@@ -121,6 +140,12 @@ function createMinecraftBot(config, socket) {
     isConnected = true;
     console.log('Bot connected successfully');
     
+    // Clear connection timeout
+    if (connectionTimeout) {
+      clearTimeout(connectionTimeout);
+      connectionTimeout = null;
+    }
+    
     const mcData = require('minecraft-data')(bot.version);
     bot.pathfinder.setMovements(new Movements(bot, mcData));
     
@@ -175,11 +200,17 @@ function createMinecraftBot(config, socket) {
     console.error(errorMsg);
     io.emit('consoleLog', { type: 'error', message: errorMsg });
     
-    // Handle connection errors
+    isConnected = false;
+    io.emit('connectionStatus', { isConnected: false, config: null });
+    
     if (err.message.includes('getaddrinfo ENOTFOUND') || err.message.includes('connect ECONNREFUSED')) {
-      isConnected = false;
-      io.emit('connectionStatus', { isConnected: false, config: null });
       io.emit('connectionError', 'Unable to connect to server. Check IP and port.');
+    } else if (err.message.includes('ECONNRESET')) {
+      io.emit('connectionError', 'Connection reset by server. Server may be offline or unreachable.');
+    } else if (err.message.includes('Deserialization error')) {
+      io.emit('connectionError', 'Protocol error. Try a different Minecraft version.');
+    } else {
+      io.emit('connectionError', `Connection failed: ${err.message}`);
     }
   });
   
