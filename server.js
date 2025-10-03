@@ -131,6 +131,7 @@ function createMinecraftBot(config, socket) {
     host: config.ip,
     port: config.port,
     version: config.version || '1.21.3',
+    hideErrors: true
   });
   
   bot.loadPlugin(pathfinder);
@@ -200,16 +201,19 @@ function createMinecraftBot(config, socket) {
     console.error(errorMsg);
     io.emit('consoleLog', { type: 'error', message: errorMsg });
     
-    isConnected = false;
-    io.emit('connectionStatus', { isConnected: false, config: null });
-    
     if (err.message.includes('getaddrinfo ENOTFOUND') || err.message.includes('connect ECONNREFUSED')) {
+      isConnected = false;
+      io.emit('connectionStatus', { isConnected: false, config: null });
       io.emit('connectionError', 'Unable to connect to server. Check IP and port.');
     } else if (err.message.includes('ECONNRESET')) {
+      isConnected = false;
+      io.emit('connectionStatus', { isConnected: false, config: null });
       io.emit('connectionError', 'Connection reset by server. Server may be offline or unreachable.');
-    } else if (err.message.includes('Deserialization error')) {
-      io.emit('connectionError', 'Protocol error. Try a different Minecraft version.');
+    } else if (err.message.includes('Deserialization error') || err.message.includes('Read error')) {
+      io.emit('consoleLog', { type: 'warning', message: 'Protocol parsing error - version mismatch detected. Bot may behave unexpectedly.' });
     } else {
+      isConnected = false;
+      io.emit('connectionStatus', { isConnected: false, config: null });
       io.emit('connectionError', `Connection failed: ${err.message}`);
     }
   });
@@ -388,6 +392,14 @@ function startPositionTracking(bot) {
     }
   }, 500);
 }
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err);
+  if (err.message && (err.message.includes('unknown chat format code') || err.message.includes('Read error'))) {
+    console.log('Protocol error detected - bot may have version mismatch with server');
+    io.emit('consoleLog', { type: 'warning', message: 'Protocol parsing error detected. The server may be using a different version.' });
+  }
+});
 
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, '0.0.0.0', () => {
