@@ -90,14 +90,30 @@ io.on('connection', (socket) => {
   
   // Handle chat message from user
   socket.on('sendMessage', (message) => {
+    console.log('Received sendMessage event:', message);
+    console.log('Bot connected status:', isConnected);
+    console.log('Bot instance exists:', !!botInstance);
+    
     if (botInstance && isConnected) {
-      botInstance.chat(message);
-      io.emit('chatMessage', { 
-        username: connectionConfig.username, 
-        message: message, 
-        type: 'outgoing' 
-      });
+      try {
+        console.log('Attempting to send message to Minecraft server:', message);
+        botInstance.chat(message);
+        io.emit('chatMessage', { 
+          username: connectionConfig.username, 
+          message: message, 
+          type: 'outgoing' 
+        });
+        io.emit('consoleLog', { 
+          type: 'info', 
+          message: `Sent: ${message}` 
+        });
+        console.log('Message sent successfully');
+      } catch (err) {
+        console.error('Error sending message:', err);
+        socket.emit('consoleLog', { type: 'error', message: `Failed to send message: ${err.message}` });
+      }
     } else {
+      console.log('Cannot send message - bot not connected');
       socket.emit('connectionError', 'Bot is not connected to server');
     }
   });
