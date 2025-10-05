@@ -173,7 +173,16 @@ function createMinecraftBot(config, socket) {
     }
     
     const mcData = require('minecraft-data')(bot.version);
-    bot.pathfinder.setMovements(new Movements(bot, mcData));
+    const movements = new Movements(bot, mcData);
+    
+    movements.canDig = false;
+    movements.allow1by1towers = false;
+    movements.allowFreeMotion = true;
+    movements.allowParkour = true;
+    movements.allowSprinting = true;
+    movements.scafoldingBlocks = [];
+    
+    bot.pathfinder.setMovements(movements);
     
     io.emit('connectionStatus', { isConnected: true, config: connectionConfig });
     io.emit('consoleLog', { 
@@ -279,6 +288,9 @@ function handleMovementCommand(data, socket) {
         bot.setControlState('right', data.controls.right);
         bot.setControlState('jump', data.controls.jump);
         bot.setControlState('sneak', data.controls.sneak);
+        
+        const isMoving = data.controls.forward || data.controls.back || data.controls.left || data.controls.right;
+        bot.setControlState('sprint', isMoving && !data.controls.sneak);
         break;
         
       case 'sprint':
@@ -289,6 +301,10 @@ function handleMovementCommand(data, socket) {
         bot.clearControlStates();
         followTarget = null;
         guardPosition = null;
+        if (followInterval) {
+          clearInterval(followInterval);
+          followInterval = null;
+        }
         break;
         
       case 'selectSlot':
@@ -309,6 +325,7 @@ function handleMovementCommand(data, socket) {
           const { x, y, z } = data;
           const { GoalBlock } = require('mineflayer-pathfinder').goals;
           bot.pathfinder.setGoal(new GoalBlock(x, y, z));
+          bot.setControlState('sprint', true);
           io.emit('consoleLog', { type: 'info', message: `Navigating to (${x}, ${y}, ${z})` });
         }
         break;
@@ -351,6 +368,11 @@ function handleMovementCommand(data, socket) {
         followTarget = null;
         guardPosition = null;
         bot.pathfinder && bot.pathfinder.setGoal(null);
+        bot.clearControlStates();
+        if (followInterval) {
+          clearInterval(followInterval);
+          followInterval = null;
+        }
         io.emit('consoleLog', { type: 'info', message: 'Mode cancelled' });
         break;
         
@@ -372,12 +394,38 @@ function handleMovementCommand(data, socket) {
   }
 }
 
+let followInterval = null;
+
 function startFollowing(bot, target) {
   if (!bot.pathfinder) return;
   
+  bot.setControlState('sprint', true);
+  
   const { GoalFollow } = require('mineflayer-pathfinder').goals;
-  const goal = new GoalFollow(target, 3);
+  const goal = new GoalFollow(target, 2);
   bot.pathfinder.setGoal(goal, true);
+  
+  if (followInterval) {
+    clearInterval(followInterval);
+  }
+  
+  followInterval = setInterval(() => {
+    if (!followTarget || !bot.pathfinder) {
+      clearInterval(followInterval);
+      followInterval = null;
+      bot.setControlState('sprint', false);
+      return;
+    }
+    
+    bot.setControlState('sprint', true);
+    
+    if (bot.entity && bot.entity.onGround && Math.random() > 0.7) {
+      bot.setControlState('jump', true);
+      setTimeout(() => {
+        bot.setControlState('jump', false);
+      }, 100);
+    }
+  }, 500);
 }
 
 function handleMacro(bot, type) {
