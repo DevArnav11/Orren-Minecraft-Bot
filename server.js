@@ -97,7 +97,16 @@ io.on('connection', (socket) => {
     if (botInstance && isConnected) {
       try {
         console.log('Attempting to send message to Minecraft server:', message);
-        botInstance.chat(message);
+        
+        if (typeof botInstance.chat !== 'function') {
+          console.error('Bot.chat is not a function!');
+          socket.emit('consoleLog', { type: 'error', message: 'Bot chat method is not available' });
+          return;
+        }
+        
+        const result = botInstance.chat(message);
+        console.log('Chat method returned:', result);
+        
         io.emit('chatMessage', { 
           username: connectionConfig.username, 
           message: message, 
@@ -105,12 +114,12 @@ io.on('connection', (socket) => {
         });
         io.emit('consoleLog', { 
           type: 'info', 
-          message: `Sent: ${message}` 
+          message: `> ${message}` 
         });
-        console.log('Message sent successfully');
+        console.log('Message sent to bot.chat() successfully');
       } catch (err) {
         console.error('Error sending message:', err);
-        socket.emit('consoleLog', { type: 'error', message: `Failed to send message: ${err.message}` });
+        io.emit('consoleLog', { type: 'error', message: `Failed to send message: ${err.message}` });
       }
     } else {
       console.log('Cannot send message - bot not connected');
@@ -187,6 +196,14 @@ function createMinecraftBot(config, socket) {
       type: 'chat', 
       message: `<${username}> ${message}` 
     });
+  });
+  
+  bot.on('message', (jsonMsg) => {
+    console.log('Server message received:', jsonMsg.toString());
+  });
+  
+  bot._client.on('chat', (packet) => {
+    console.log('Raw chat packet received:', packet);
   });
   
   bot.on('death', () => {
