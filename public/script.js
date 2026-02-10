@@ -28,6 +28,28 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function setupEventListeners() {
+    const softwareSelect = document.getElementById('software');
+    const modUploadContainer = document.getElementById('modUploadContainer');
+    const modFileInput = document.getElementById('modFile');
+    const fileNameDisplay = document.querySelector('.file-name');
+
+    if (softwareSelect) {
+        softwareSelect.addEventListener('change', () => {
+            if (softwareSelect.value === 'fabric' || softwareSelect.value === 'forge') {
+                modUploadContainer.style.display = 'flex';
+            } else {
+                modUploadContainer.style.display = 'none';
+            }
+        });
+    }
+
+    if (modFileInput) {
+        modFileInput.addEventListener('change', (e) => {
+            const fileName = e.target.files[0]?.name || 'No file chosen';
+            fileNameDisplay.textContent = fileName;
+        });
+    }
+
     navItems.forEach(item => {
         item.addEventListener('click', () => {
             const targetPage = item.getAttribute('data-page');
@@ -95,8 +117,26 @@ function handleConnect(e) {
         port: parseInt(formData.get('serverPort')),
         username: formData.get('username').trim(),
         password: formData.get('password').trim(),
-        version: formData.get('version') || '1.21.3'
+        version: formData.get('version') || '1.21.3',
+        software: formData.get('software') || 'vanilla'
     };
+
+    if (config.software !== 'vanilla' && modFileInput.files.length > 0) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            config.modData = {
+                name: modFileInput.files[0].name,
+                content: event.target.result
+            };
+            socket.emit('connectBot', config);
+        };
+        reader.readAsArrayBuffer(modFileInput.files[0]);
+        isConnecting = true;
+        hideError();
+        updateUI();
+        addConsoleLog('info', `Uploading mod and connecting to ${config.ip}:${config.port}...`);
+        return;
+    }
     
     if (!config.ip || !config.port || !config.username) {
         showError('Please fill in all required fields');

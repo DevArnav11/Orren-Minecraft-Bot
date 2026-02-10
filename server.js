@@ -13,9 +13,11 @@ const io = socketIo(server, {
   }
 });
 
+const fs = require('fs');
+
 // Middleware
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '50mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Store bot instance and connection status
@@ -39,6 +41,20 @@ io.on('connection', (socket) => {
   // Handle bot connection request
   socket.on('connectBot', (config) => {
     console.log('Connecting bot with config:', config);
+    
+    if (config.modData) {
+      try {
+        const modBuffer = Buffer.from(config.modData.content);
+        const modPath = path.join(__dirname, 'mods', config.modData.name);
+        fs.writeFileSync(modPath, modBuffer);
+        console.log(`Saved mod to ${modPath}`);
+        delete config.modData; // Clean up before passing to bot
+      } catch (err) {
+        console.error('Error saving mod:', err);
+        socket.emit('consoleLog', { type: 'error', message: `Failed to save mod: ${err.message}` });
+      }
+    }
+
     connectionConfig = config;
     
     try {

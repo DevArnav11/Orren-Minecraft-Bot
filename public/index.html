@@ -124,29 +124,62 @@
                                 <input type="password" id="password" name="password" placeholder="For premium accounts" autocomplete="current-password">
                             </div>
                             
-                            <div class="form-group">
-                                <label for="version">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="software">
+                                        <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/>
+                                        </svg>
+                                        Client Software
+                                    </label>
+                                    <select id="software" name="software">
+                                        <option value="vanilla" selected>Vanilla</option>
+                                        <option value="fabric">Fabric</option>
+                                        <option value="forge">Forge</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="version">
+                                        <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                                            <line x1="12" y1="22.08" x2="12" y2="12"/>
+                                        </svg>
+                                        Version
+                                    </label>
+                                    <select id="version" name="version">
+                                        <option value="1.21.3" selected>1.21.3 (Recommended)</option>
+                                        <option value="1.21.8">1.21.8</option>
+                                        <option value="1.21.7">1.21.7</option>
+                                        <option value="1.21.6">1.21.6</option>
+                                        <option value="1.21.5">1.21.5</option>
+                                        <option value="1.21.4">1.21.4</option>
+                                        <option value="1.21.2">1.21.2</option>
+                                        <option value="1.21.1">1.21.1</option>
+                                        <option value="1.21">1.21</option>
+                                        <option value="1.20.6">1.20.6</option>
+                                        <option value="1.20.1">1.20.1</option>
+                                        <option value="auto">Auto-detect</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group mod-upload-group" id="modUploadContainer" style="display: none;">
+                                <label for="modFile">
                                     <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-                                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
-                                        <line x1="12" y1="22.08" x2="12" y2="12"/>
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                        <polyline points="17 8 12 3 7 8"/>
+                                        <line x1="12" y1="3" x2="12" y2="15"/>
                                     </svg>
-                                    Minecraft Version
+                                    Upload Mod (.jar)
                                 </label>
-                                <select id="version" name="version">
-                                    <option value="1.21.3" selected>1.21.3 (Recommended)</option>
-                                    <option value="1.21.8">1.21.8</option>
-                                    <option value="1.21.7">1.21.7</option>
-                                    <option value="1.21.6">1.21.6</option>
-                                    <option value="1.21.5">1.21.5</option>
-                                    <option value="1.21.4">1.21.4</option>
-                                    <option value="1.21.2">1.21.2</option>
-                                    <option value="1.21.1">1.21.1</option>
-                                    <option value="1.21">1.21</option>
-                                    <option value="1.20.6">1.20.6</option>
-                                    <option value="1.20.1">1.20.1</option>
-                                    <option value="auto">Auto-detect</option>
-                                </select>
+                                <div class="file-input-wrapper">
+                                    <input type="file" id="modFile" name="modFile" accept=".jar">
+                                    <div class="file-input-display">
+                                        <span class="file-name">No file chosen</span>
+                                        <span class="file-btn">Browse</span>
+                                    </div>
+                                </div>
                             </div>
                             
                             <div class="form-actions">
