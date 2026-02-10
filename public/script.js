@@ -468,7 +468,7 @@ function setupMovementControls() {
             socket.emit('movement', { action: 'cancelMode' });
             updateModeStatus('idle', 'Idle');
             selectedPlayer = null;
-            updatePlayerList([]);
+            // Removed updatePlayerList([]) to keep the list visible
         });
     }
     

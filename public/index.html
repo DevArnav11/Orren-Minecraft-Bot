@@ -266,104 +266,77 @@
             <div class="page" id="movementPage">
                 <div class="page-header">
                     <h2>Movement Control</h2>
-                    <p class="page-subtitle">Control bot movement, pathfinding, and automation</p>
+                    <p class="page-subtitle">Control bot movement, pathfinding, and navigation</p>
                 </div>
                 
-                <div class="movement-container">
-                    <div class="movement-column left">
-                        <div class="status-display-panel">
-                            <div class="panel-title">Live Status</div>
-                            <div class="coordinates-display">
-                                <div class="coord-item">
-                                    <span class="coord-label">X</span>
-                                    <span class="coord-value" id="coordX">0.00</span>
-                                </div>
-                                <div class="coord-item">
-                                    <span class="coord-label">Y</span>
-                                    <span class="coord-value" id="coordY">0.00</span>
-                                </div>
-                                <div class="coord-item">
-                                    <span class="coord-label">Z</span>
-                                    <span class="coord-value" id="coordZ">0.00</span>
-                                </div>
-                            </div>
-                            <div class="direction-indicator">
-                                <div class="compass">
-                                    <div class="compass-needle" id="compassNeedle"></div>
-                                    <div class="compass-directions">
-                                        <span class="dir-n">N</span>
-                                        <span class="dir-e">E</span>
-                                        <span class="dir-s">S</span>
-                                        <span class="dir-w">W</span>
+                <div class="movement-layout">
+                    <!-- Left: Status & Manual Controls -->
+                    <div class="movement-section status-controls">
+                        <div class="panel status-panel">
+                            <div class="panel-title">Bot Status</div>
+                            <div class="status-grid">
+                                <div class="coordinates-display">
+                                    <div class="coord-item">
+                                        <span class="coord-label">X</span>
+                                        <span class="coord-value" id="coordX">0.00</span>
+                                    </div>
+                                    <div class="coord-item">
+                                        <span class="coord-label">Y</span>
+                                        <span class="coord-value" id="coordY">0.00</span>
+                                    </div>
+                                    <div class="coord-item">
+                                        <span class="coord-label">Z</span>
+                                        <span class="coord-value" id="coordZ">0.00</span>
                                     </div>
                                 </div>
-                                <div class="direction-text" id="directionText">North</div>
+                                <div class="compass-compact">
+                                    <div class="compass">
+                                        <div class="compass-needle" id="compassNeedle"></div>
+                                        <div class="compass-directions">
+                                            <span class="dir-n">N</span>
+                                            <span class="dir-e">E</span>
+                                            <span class="dir-s">S</span>
+                                            <span class="dir-w">W</span>
+                                        </div>
+                                    </div>
+                                    <div class="direction-text" id="directionText">North</div>
+                                </div>
                             </div>
                         </div>
-                        
-                        <div class="control-panel">
+
+                        <div class="panel manual-panel">
                             <div class="panel-title">Manual Controls</div>
-                            <div class="wasd-container">
-                                <button class="control-key key-w" data-key="forward" id="keyW">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M12 19V5M5 12l7-7 7 7"/>
-                                    </svg>
-                                    <span>W</span>
-                                </button>
-                                <div class="wasd-row">
-                                    <button class="control-key key-a" data-key="left" id="keyA">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M19 12H5M12 19l-7-7 7-7"/>
-                                        </svg>
-                                        <span>A</span>
-                                    </button>
-                                    <button class="control-key key-s" data-key="back" id="keyS">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M12 5v14M19 12l-7 7-7-7"/>
-                                        </svg>
-                                        <span>S</span>
-                                    </button>
-                                    <button class="control-key key-d" data-key="right" id="keyD">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M5 12h14M12 5l7 7-7 7"/>
-                                        </svg>
-                                        <span>D</span>
-                                    </button>
+                            <div class="controls-grid">
+                                <div class="wasd-container">
+                                    <button class="control-key key-w" data-key="forward" id="keyW">W</button>
+                                    <div class="wasd-row">
+                                        <button class="control-key key-a" data-key="left" id="keyA">A</button>
+                                        <button class="control-key key-s" data-key="back" id="keyS">S</button>
+                                        <button class="control-key key-d" data-key="right" id="keyD">D</button>
+                                    </div>
+                                    <div class="wasd-row modifiers">
+                                        <button class="control-key key-shift" data-key="sneak" id="keyShift">Sneak</button>
+                                        <button class="control-key key-space" data-key="jump" id="keySpace">Jump</button>
+                                    </div>
                                 </div>
-                                <div class="wasd-row">
-                                    <button class="control-key key-shift" data-key="sneak" id="keyShift">
+                                <div class="secondary-controls">
+                                    <label class="toggle-switch-movement">
+                                        <input type="checkbox" id="sprintToggle">
+                                        <span class="toggle-slider-movement"></span>
+                                        <span class="toggle-label-movement">Sprint</span>
+                                    </label>
+                                    <button class="btn-stop" id="stopMovement">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M12 19V6M5 12l7-7 7 7"/>
+                                            <rect x="3" y="3" width="18" height="18" rx="2"/>
                                         </svg>
-                                        <span>Shift</span>
-                                    </button>
-                                    <button class="control-key key-space" data-key="jump" id="keySpace">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M12 5v14M19 12l-7-7-7 7"/>
-                                        </svg>
-                                        <span>Space</span>
+                                        Stop
                                     </button>
                                 </div>
                             </div>
-                            
-                            <div class="control-row">
-                                <label class="toggle-switch-movement">
-                                    <input type="checkbox" id="sprintToggle">
-                                    <span class="toggle-slider-movement"></span>
-                                    <span class="toggle-label-movement">Sprint</span>
-                                </label>
-                            </div>
-                            
-                            <button class="btn-stop" id="stopMovement">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <rect x="3" y="3" width="18" height="18" rx="2"/>
-                                </svg>
-                                Emergency Stop
-                            </button>
                         </div>
-                        
-                        <div class="hotbar-panel">
-                            <div class="panel-title">Hotbar & Actions</div>
+
+                        <div class="panel inventory-panel">
+                            <div class="panel-title">Quick Actions</div>
                             <div class="hotbar-slots">
                                 <button class="hotbar-slot" data-slot="0">1</button>
                                 <button class="hotbar-slot" data-slot="1">2</button>
@@ -375,143 +348,53 @@
                                 <button class="hotbar-slot" data-slot="7">8</button>
                                 <button class="hotbar-slot active" data-slot="8">9</button>
                             </div>
-                            <button class="btn-action" id="dropItem">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-                                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
-                                    <line x1="12" y1="22.08" x2="12" y2="12"/>
-                                </svg>
-                                Drop Item
-                            </button>
+                            <button class="btn-action" id="dropItem">Drop Item</button>
                         </div>
                     </div>
-                    
-                    <div class="movement-column center">
-                        <div class="navigation-panel">
-                            <div class="panel-title">Navigation & Pathfinding</div>
-                            
-                            <div class="minimap-container">
-                                <div class="minimap-title">Mini-Map</div>
-                                <div class="minimap-grid" id="minimapGrid">
-                                    <div class="minimap-bot" id="minimapBot"></div>
+
+                    <!-- Right: Navigation & Players -->
+                    <div class="movement-section navigation-players">
+                        <div class="panel navigation-panel">
+                            <div class="panel-title">Navigation</div>
+                            <div class="navigation-content">
+                                <div class="waypoint-input-compact">
+                                    <div class="input-row">
+                                        <input type="number" id="waypointX" placeholder="X" step="0.1">
+                                        <input type="number" id="waypointY" placeholder="Y" step="0.1">
+                                        <input type="number" id="waypointZ" placeholder="Z" step="0.1">
+                                        <button class="btn-go" id="goToWaypoint">Go</button>
+                                    </div>
+                                    <button class="btn-save-waypoint" id="saveWaypoint">Save Position</button>
                                 </div>
-                            </div>
-                            
-                            <div class="waypoint-input">
-                                <div class="input-row">
-                                    <input type="number" id="waypointX" placeholder="X" step="0.1">
-                                    <input type="number" id="waypointY" placeholder="Y" step="0.1">
-                                    <input type="number" id="waypointZ" placeholder="Z" step="0.1">
-                                    <button class="btn-go" id="goToWaypoint">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <polygon points="5 3 19 12 5 21 5 3"/>
-                                        </svg>
-                                        Go
-                                    </button>
+                                <div class="control-row">
+                                    <label class="toggle-switch-movement">
+                                        <input type="checkbox" id="pathfindingToggle">
+                                        <span class="toggle-slider-movement"></span>
+                                        <span class="toggle-label-movement">Auto Pathfinding</span>
+                                    </label>
                                 </div>
-                                <button class="btn-save-waypoint" id="saveWaypoint">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
-                                        <polyline points="17 21 17 13 7 13 7 21"/>
-                                        <polyline points="7 3 7 8 15 8"/>
-                                    </svg>
-                                    Save Current Position
-                                </button>
-                            </div>
-                            
-                            <div class="waypoints-list" id="waypointsList">
-                                <div class="list-title">Saved Waypoints</div>
-                            </div>
-                            
-                            <div class="control-row">
-                                <label class="toggle-switch-movement">
-                                    <input type="checkbox" id="pathfindingToggle">
-                                    <span class="toggle-slider-movement"></span>
-                                    <span class="toggle-label-movement">Auto Pathfinding</span>
-                                </label>
+                                <div class="waypoints-list" id="waypointsList">
+                                    <!-- Waypoints appear here -->
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    
-                    <div class="movement-column right">
-                        <div class="follow-guard-panel">
-                            <div class="panel-title">Follow & Guard</div>
-                            
-                            <div class="player-list-container">
-                                <div class="list-title">Online Players</div>
-                                <div class="player-list" id="playerList">
-                                    <div class="no-players">No players detected</div>
-                                </div>
+
+                        <div class="panel player-panel">
+                            <div class="panel-title">Players & Interaction</div>
+                            <div class="player-controls">
+                                <button class="btn-follow" id="followNearest">Follow Nearest</button>
+                                <button class="btn-guard" id="guardSpot">Guard Spot</button>
+                                <button class="btn-cancel" id="cancelMode" style="display: none;">Cancel Action</button>
                             </div>
-                            
-                            <div class="follow-buttons">
-                                <button class="btn-follow" id="followNearest">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                                        <circle cx="9" cy="7" r="4"/>
-                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                                    </svg>
-                                    Follow Nearest
-                                </button>
-                                <button class="btn-guard" id="guardSpot">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                                    </svg>
-                                    Guard Current Spot
-                                </button>
-                                <button class="btn-cancel-mode" id="cancelMode" style="display: none;">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <line x1="18" y1="6" x2="6" y2="18"/>
-                                        <line x1="6" y1="6" x2="18" y2="18"/>
-                                    </svg>
-                                    Cancel Mode
-                                </button>
-                            </div>
-                            
-                            <div class="mode-status" id="modeStatus" style="display: none;">
-                                <span class="status-icon">●</span>
+                            <div id="modeStatus" class="mode-status" style="display: none;">
+                                <div class="status-pulse"></div>
                                 <span class="status-text">Idle</span>
                             </div>
-                        </div>
-                        
-                        <div class="automation-panel">
-                            <div class="panel-title">Automation</div>
-                            
-                            <div class="macro-buttons">
-                                <button class="btn-macro" id="macroHome">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                                        <polyline points="9 22 9 12 15 12 15 22"/>
-                                    </svg>
-                                    Go Home
-                                </button>
-                                <button class="btn-macro" id="macroCircle">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <circle cx="12" cy="12" r="10"/>
-                                        <polyline points="12 6 12 12 16 14"/>
-                                    </svg>
-                                    Circle Area
-                                </button>
-                                <button class="btn-macro" id="macroMine">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-                                    </svg>
-                                    Mine Forward
-                                </button>
-                            </div>
-                            
-                            <div class="automation-toggles">
-                                <label class="toggle-switch-movement">
-                                    <input type="checkbox" id="autoMineToggle">
-                                    <span class="toggle-slider-movement"></span>
-                                    <span class="toggle-label-movement">Auto-Mine</span>
-                                </label>
-                                <label class="toggle-switch-movement">
-                                    <input type="checkbox" id="autoFishToggle">
-                                    <span class="toggle-slider-movement"></span>
-                                    <span class="toggle-label-movement">Auto-Fish</span>
-                                </label>
+                            <div class="player-list-container">
+                                <div class="list-title">Nearby Players</div>
+                                <div id="playerList" class="player-list">
+                                    <div class="no-players">No players nearby</div>
+                                </div>
                             </div>
                         </div>
                     </div>

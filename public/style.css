@@ -972,6 +972,274 @@ body {
     to { opacity: 1; transform: translateY(0); }
 }
 
+/* Simplified Movement Layout */
+.movement-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.movement-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.panel {
+    background: var(--dark-gray);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.panel-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--emerald-green);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 8px;
+}
+
+/* Status Panel */
+.status-grid {
+    display: grid;
+    grid-template-columns: 1fr 120px;
+    align-items: center;
+    gap: 20px;
+}
+
+.coordinates-display {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.coord-item {
+    background: var(--obsidian-black);
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid var(--border-color);
+}
+
+.coord-label {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.coord-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--emerald-green);
+}
+
+.compass-compact {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Controls Grid */
+.controls-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: start;
+}
+
+.wasd-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.wasd-row {
+    display: flex;
+    gap: 8px;
+}
+
+.wasd-row.modifiers {
+    margin-top: 8px;
+}
+
+.control-key {
+    width: 60px;
+    height: 60px;
+    background: var(--obsidian-black);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.key-shift, .key-space {
+    width: 100px;
+    height: 40px;
+    font-size: 0.8rem;
+}
+
+.control-key:hover {
+    border-color: var(--emerald-green);
+    background: rgba(16, 185, 129, 0.1);
+}
+
+.control-key.active {
+    background: var(--emerald-green);
+    color: white;
+    box-shadow: 0 0 15px var(--emerald-glow);
+}
+
+.secondary-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Inventory Panel */
+.hotbar-slots {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 6px;
+    margin-bottom: 15px;
+}
+
+.hotbar-slot {
+    aspect-ratio: 1;
+    background: var(--obsidian-black);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.hotbar-slot.active {
+    border-color: var(--emerald-green);
+    color: var(--emerald-green);
+    background: rgba(16, 185, 129, 0.1);
+    box-shadow: 0 0 10px var(--emerald-glow);
+}
+
+/* Navigation Panel */
+.waypoint-input-compact {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.waypoint-input-compact .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 60px;
+    gap: 8px;
+}
+
+.waypoint-input-compact input {
+    background: var(--obsidian-black);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 8px;
+    color: var(--text-primary);
+    width: 100%;
+}
+
+.btn-go, .btn-save-waypoint, .btn-stop, .btn-action, .btn-follow, .btn-guard, .btn-cancel {
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-go { background: var(--emerald-green); color: white; }
+.btn-save-waypoint { background: var(--dark-gray); border: 1px solid var(--border-color); color: var(--text-primary); }
+.btn-stop { background: var(--red-error); color: white; width: 100%; }
+.btn-action { background: var(--dark-gray); border: 1px solid var(--border-color); color: var(--text-primary); width: 100%; }
+
+/* Player Panel */
+.player-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.btn-follow { background: var(--cyan-accent); color: white; }
+.btn-guard { background: var(--purple-accent); color: white; }
+.btn-cancel { background: var(--red-error); color: white; grid-column: span 2; }
+
+.player-list-container {
+    background: var(--obsidian-black);
+    border-radius: 8px;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.list-title {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.player-list {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.player-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+}
+
+.player-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.mode-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: rgba(16, 185, 129, 0.1);
+    border-radius: 6px;
+    margin-bottom: 15px;
+}
+
+.status-pulse {
+    width: 8px;
+    height: 8px;
+    background: var(--emerald-green);
+    border-radius: 50%;
+    animation: ping 2s infinite;
+}
+
 .btn-toolbar:hover {
     border-color: var(--red-error);
     color: var(--red-error);
