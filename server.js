@@ -340,9 +340,14 @@ function handleMovementCommand(data, socket) {
         if (bot.pathfinder) {
           const { x, y, z } = data;
           const { GoalBlock } = require('mineflayer-pathfinder').goals;
+          
+          // Use the same pathfinding logic as following
+          const movements = bot.pathfinder.movements;
+          bot.pathfinder.setMovements(movements);
           bot.pathfinder.setGoal(new GoalBlock(x, y, z));
+          
           bot.setControlState('sprint', true);
-          io.emit('consoleLog', { type: 'info', message: `Navigating to (${x}, ${y}, ${z})` });
+          io.emit('consoleLog', { type: 'info', message: `Navigating to (${x}, ${y}, ${z}) using pathfinder` });
         }
         break;
         
