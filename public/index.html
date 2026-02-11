@@ -3,19 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minecraft Bot Controller</title>
+    <title>Orren | Minecraft Bot Dashboard</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="app-container">
         <aside class="sidebar">
             <div class="logo">
-                <div class="bot-icon">
-                    <div class="pixel-eyes"></div>
+                <div class="bot-icon-wrapper">
+                    <svg class="command-block-logo" viewBox="0 0 100 100">
+                        <defs>
+                            <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#10b981;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#059669;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <path class="cube-face top" d="M50 20 L80 35 L50 50 L20 35 Z" fill="url(#emeraldGrad)" />
+                        <path class="cube-face left" d="M20 35 L50 50 L50 80 L20 65 Z" fill="#065f46" />
+                        <path class="cube-face right" d="M80 35 L50 50 L50 80 L80 65 Z" fill="#047857" />
+                        <rect x="40" y="38" width="20" height="15" rx="2" fill="#fff" opacity="0.8" class="logo-inner" />
+                    </svg>
+                    <div class="logo-glow"></div>
                 </div>
                 <div class="logo-text">
-                    <h1>BotControl</h1>
-                    <p class="tagline">Control your Minecraft bot like a player.</p>
+                    <h1>Orren</h1>
+                    <p class="tagline">Advanced Bot Intelligence</p>
                 </div>
             </div>
             
