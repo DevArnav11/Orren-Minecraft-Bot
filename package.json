@@ -12,7 +12,7 @@
     "cors": "^2.8.5",
     "express": "^5.1.0",
     "log4js": "^6.7.1",
-    "minecraft-data": "^3.27.0",
+    "minecraft-data": "^3.104.0",
     "mineflayer": "^4.8.1",
     "mineflayer-pathfinder": "^2.4.2",
     "socket.io": "^4.8.1"
