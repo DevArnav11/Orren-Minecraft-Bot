@@ -94,14 +94,24 @@ function setupEventListeners() {
 }
 
 function switchPage(pageId) {
-    navItems.forEach(item => item.classList.remove('active'));
-    pages.forEach(page => page.classList.remove('active'));
-    
-    const targetNav = document.querySelector(`[data-page="${pageId}"]`);
+    const activePage = document.querySelector('.page.active');
     const targetPage = document.getElementById(`${pageId}Page`);
+    const targetNav = document.querySelector(`[data-page="${pageId}"]`);
     
-    if (targetNav && targetPage) {
-        targetNav.classList.add('active');
+    if (activePage === targetPage) return;
+
+    // Update nav items immediately for responsiveness
+    navItems.forEach(item => item.classList.remove('active'));
+    if (targetNav) targetNav.classList.add('active');
+
+    if (activePage) {
+        activePage.classList.remove('active');
+        // Small delay to let the transition finish if needed, 
+        // though CSS handles the state change.
+        setTimeout(() => {
+            if (targetPage) targetPage.classList.add('active');
+        }, 50);
+    } else if (targetPage) {
         targetPage.classList.add('active');
     }
 }
